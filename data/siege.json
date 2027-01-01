@@ -1,0 +1,559 @@
+{
+  "updated": "2027-01-01",
+  "season_name": "Year 11 Season 4, checked in December 2026",
+  "attack": [
+    { "name": "Keep your second drone", "text": "Use one drone in the preparation phase and save the other. Park the first one where it can still see something useful, not in the middle of the site." },
+    { "name": "Drone, then walk", "text": "Before you enter a room, drone it. If a teammate is the one going in, drone for them and say exactly where the defender is." },
+    { "name": "Don't all enter together", "text": "Come from two or three sides at once. Defenders can hold one door easily, but not a door, a window and the ceiling." },
+    { "name": "Clear the roamers first", "text": "Spend the first minute removing defenders who play away from the site. If you skip them, they come back behind you during the plant." },
+    { "name": "Watch the clock", "text": "Aim to be ready to take the site with a minute left. Rushing the last 20 seconds is how good rounds are lost." },
+    { "name": "Know who has the defuser", "text": "Keep it away from the first person in. If the carrier dies, picking it up comes before getting a revenge kill." },
+    { "name": "Plant where you can defend", "text": "The best plant spot is one your team can see from outside the room. Plant behind smoke or cover, and have someone watch each door." },
+    { "name": "Change your pick", "text": "You can switch operator during the preparation phase. If your drones see electrified walls, bring something that removes them." }
+  ],
+  "defend": [
+    { "name": "Time is on your side", "text": "The attackers have to come to you. If you have the advantage, stop looking for fights and make them waste seconds." },
+    { "name": "Reinforce with a plan", "text": "Cover the outside walls and hatches of the site first. Leave the wall between the two bomb rooms open so your team can rotate." },
+    { "name": "Make a rotation hole", "text": "Open a path between the bomb rooms during preparation. A hole at foot level also gives you a line of sight nobody expects." },
+    { "name": "Roam to waste time", "text": "A roamer's job is delay, not kills. Make noise, get them to drone for you, then leave. Coming back alive is a good round." },
+    { "name": "Keep your cameras alive", "text": "After you die, or when it is quiet, use the cameras. Saying one clear position wins more rounds than one extra gun." },
+    { "name": "Don't peek at the start", "text": "Looking out of a window in the first seconds can work once. After that, attackers wait for it and your team is one short." },
+    { "name": "Save something for the plant", "text": "Nitro cells, smoke and other area gadgets are worth most in the last 30 seconds, when attackers must stand still to plant." },
+    { "name": "Move after you are seen", "text": "Once a drone finds you or you take a shot, change position. The next attacker will be aiming at where you were." }
+  ],
+  "fights": [
+    { "name": "Aim at head height", "text": "Any bullet to the head kills. Keep your crosshair where a head would appear, not at the floor, so you only need to click." },
+    { "name": "Aim where they will be", "text": "Put your crosshair a little away from the edge of the door. That gives you time to react when somebody swings out." },
+    { "name": "Fire short bursts", "text": "Long sprays climb and drift. Learn one weapon's recoil in the shooting range before you switch to another." },
+    { "name": "Lean with a reason", "text": "Lean to show less of your body, and change sides or height between peeks. The same peek twice is a free headshot for them." },
+    { "name": "Don't stand in the doorway", "text": "Stay back from doors and windows. You see the same space, but you are harder to see and can step out of it." },
+    { "name": "Listen before you move", "text": "Stop for a second and listen. Running is loud, crouching is quiet, and gadgets like barbed wire give people away." },
+    { "name": "Reload behind cover", "text": "Don't reload after every kill. Switch to your pistol if somebody is close, since it is faster than a new magazine." },
+    { "name": "Trade for your teammate", "text": "Stay close enough that if they go down, you can shoot the person who did it. Even trades favour whoever was ahead." }
+  ],
+  "tricks": [
+    { "name": "Bandit trick", "text": "Wait beside the reinforced wall without a battery on it. When you hear a breach charge being placed, put the battery down to destroy it. Move away from the wall if grenades come." },
+    { "name": "Fake the plant", "text": "Start planting, then cancel and aim at the door. The sound pulls defenders out of hiding." },
+    { "name": "Fake the disable", "text": "As a defender, start disabling the defuser, then stop and wait. The attacker guarding it often peeks straight away." },
+    { "name": "Shoot through the floor", "text": "Soft floors and ceilings can be opened. Defenders hiding in a corner downstairs are often easy to reach from the room above." },
+    { "name": "Listen for the plant", "text": "If you can't see the planter, shoot through soft walls and floors where the sound comes from. It can force them to stop." },
+    { "name": "Use the room itself", "text": "Shoot fire extinguishers for a sudden cloud, and gas pipes to push people out of a corner with fire. Check if you are standing next to one yourself." },
+    { "name": "Run on the rope", "text": "You can run sideways while rappelling and jump around building corners. Use it to change window before anyone can aim at you." },
+    { "name": "Learn from your deaths", "text": "Press the Clutch hotkey right after you die. Watch it later and ask one question: what did they know that I didn't?" }
+  ],
+  "season": [
+    { "name": "Doc heals from anywhere", "text": "Doc no longer needs to see you. Every teammate starts with a healing patch that he can trigger, one person at a time." },
+    { "name": "Doc can pick you up", "text": "He can revive a downed teammate from a distance, and himself too. As an attacker, finish downed defenders when Doc is playing." },
+    { "name": "Thunderbird heals more often", "text": "She has more healing stations and they recharge faster. Destroy them before you take the site, or small damage won't count." },
+    { "name": "The TCSG12 is weaker", "text": "This defender shotgun does less damage now. It is no longer the easy choice at longer range." },
+    { "name": "Osa has a third shield", "text": "She can close off one more window or door than before, which makes safe plants easier." },
+    { "name": "Flores' drones are faster", "text": "They reach full speed in about two seconds and hit a wider area. Shoot them early instead of backing into a corner." },
+    { "name": "Thorn lost her barbed wire", "text": "She now brings observation blockers, which hide parts of a room from drones." }
+  ],
+  "strats": [
+    {
+      "name": "Open the wall and plant",
+      "goal": "Attack. The standard way to take a site with a reinforced outside wall.",
+      "team": [
+        { "name": "Thermite, Hibana or Ace", "text": "Opens the reinforced wall" },
+        { "name": "Thatcher, Twitch or Maverick", "text": "Removes batteries, claws and jammers" },
+        { "name": "One flexible player", "text": "Carries the defuser and smoke" },
+        { "name": "Two others", "text": "Clear roamers, then watch behind you" }
+      ],
+      "steps": [
+        "Drone the site in the preparation phase. Look for who defends the wall: Bandit, Kaid or Mute.",
+        "Two players clear the rooms next to the wall and stay there to stop flanks.",
+        "Destroy the electronics, tell your breacher it is clear, and place the charge right away.",
+        "Don't run through the hole. Hold it from a distance and get a kill or push defenders back.",
+        "Throw smoke, plant on the side you can see from outside, and leave the room.",
+        "Aim at the defuser from outside and wait. They have to come to you."
+      ]
+    },
+    {
+      "name": "Attack from above",
+      "goal": "Attack. Best when the site has a soft ceiling and the defenders hide in corners.",
+      "team": [
+        { "name": "Buck, Sledge or Ram", "text": "Opens the floor above the site" },
+        { "name": "Hard breacher", "text": "Opens a hatch or wall at the same time" },
+        { "name": "Drone player", "text": "Calls where defenders move" }
+      ],
+      "steps": [
+        "Take the floor above the site first and clear it completely.",
+        "Put one player on the stairs, because defenders will try to take the floor back.",
+        "Open the floor above the usual hiding spots. Shoot and move, never stand over the hole.",
+        "When defenders leave their corners, the second group pushes from the side.",
+        "Plant under the area you control, so your teammates above can protect it."
+      ]
+    },
+    {
+      "name": "Fast entry",
+      "goal": "Attack. A surprise for when the other team expects you to be slow. Use it once or twice per match.",
+      "team": [
+        { "name": "Ash, Iana or another fast entry", "text": "Goes first" },
+        { "name": "A flash or smoke user", "text": "Blinds the room as the first player enters" },
+        { "name": "Defuser carrier", "text": "Follows right behind" }
+      ],
+      "steps": [
+        "Pick one entrance near the site and leave a drone watching it.",
+        "Start together. Four players go in, one watches the nearest flank.",
+        "Flash, enter and split left and right. Don't stop in the doorway.",
+        "Plant at once, even if it is not the perfect spot.",
+        "Hold the doors you came through. The roamers are now the ones in a hurry."
+      ]
+    },
+    {
+      "name": "Deny the wall",
+      "goal": "Defend. Stops the standard breach and burns the attackers' time.",
+      "team": [
+        { "name": "Bandit or Kaid", "text": "Electrifies the important wall" },
+        { "name": "Mute", "text": "Covers a second wall or hatch, and blocks drones" },
+        { "name": "Jager or Wamai", "text": "Catches the grenades thrown at them" },
+        { "name": "Two others", "text": "One roams nearby, one stays on site" }
+      ],
+      "steps": [
+        "Agree which wall matters most. Don't spread your gadgets over all of them.",
+        "Make a rotation hole so whoever guards the wall has a way out.",
+        "The roamer makes noise near the breacher's side and then falls back.",
+        "Put the gadget back each time it is destroyed. Every attempt costs them about half a minute.",
+        "If the wall opens, don't fight over it. Fall back and hold the plant spot."
+      ]
+    },
+    {
+      "name": "Hold the last minute",
+      "goal": "Defend. Give up rooms early and make the plant impossible.",
+      "team": [
+        { "name": "Smoke or another area denial", "text": "Blocks the plant spot late" },
+        { "name": "Mira or Maestro", "text": "Watches the site from safety" },
+        { "name": "Nitro cell owners", "text": "Place them where people plant" },
+        { "name": "One roamer", "text": "Returns from behind at the end" }
+      ],
+      "steps": [
+        "Stay alive. Nobody takes a fight they don't need in the first two minutes.",
+        "Call every room the attackers take, and slowly pull back to the site.",
+        "Keep smoke, nitro cells and shields until about 45 seconds are left.",
+        "Use them one after the other, never all at once.",
+        "The roamer comes back from behind when the plant starts."
+      ]
+    },
+    {
+      "name": "Win the clutch",
+      "goal": "Either side. You are the last one alive.",
+      "team": [],
+      "steps": [
+        "Breathe and check three things: the clock, the defuser, and where they were last seen.",
+        "Ask your team for one thing only, a position. Then ask them to stay quiet so you can hear.",
+        "Fight them one at a time. Use walls so that only one of them can see you.",
+        "On attack, try to plant. Once it is down they must come to you.",
+        "On defense with no defuser planted, hide and let the clock work. They have to find you.",
+        "If the defuser is planted, killing everyone is not enough. Leave time to disable it."
+      ]
+    }
+  ],
+  "maps_checked": "Ranked maps of Year 11 Season 4, checked in December 2026",
+  "maps": [
+    {
+      "name": "Bank",
+      "sites": [
+        { "floor": "2F", "rooms": "CEO Office and Executive Lounge" },
+        { "floor": "1F", "rooms": "Open Area and Staff Room" },
+        { "floor": "1F", "rooms": "Tellers' Office and Archives" },
+        { "floor": "Basement", "rooms": "CCTV Room and Lockers" }
+      ],
+      "attack": [
+        "Basement: take Server first. Then open the CCTV wall while someone else drops the Admin hatch, so defenders face two sides.",
+        "Basement: the usual plant spot is behind a reinforced wall. Bring a hard breacher and someone to remove electronics.",
+        "2F: open the CEO walls from outside. The skylight on the roof gives you a second way in."
+      ],
+      "defend": [
+        "Basement: waste time upstairs in Server and Open Area, then drop through the hatches back to the site.",
+        "2F: hold the rooms around the site, such as Janitor, Stock and Meeting, instead of sitting on the bomb.",
+        "The 2F sites changed this season, so walk through them once in a custom game."
+      ],
+      "picks": "Smoke, Mira, Kaid, Castle",
+      "plans": ["Open the wall and plant", "Deny the wall"],
+      "ban_attacking": "Mira first. If she is gone, ban Kaid: he protects the CCTV wall and the hatches at the same time.",
+      "ban_defending": "Ace, because the basement and CEO are both lost through reinforced walls.",
+      "lineups": [
+        { "side": "Attack", "site": "2F CEO Office", "operators": "Ram, Sledge, Lion, Solid Snake, Zofia", "idea": "Break open the large CEO windows early instead of waiting for a hard breach.", "credit": "iFrozen, competitive stratbook on siegestrats.com" }
+      ]
+    },
+    {
+      "name": "Border",
+      "sites": [
+        { "floor": "2F", "rooms": "Armory Lockers and Archives" },
+        { "floor": "1F", "rooms": "Workshop and Ventilation Room" },
+        { "floor": "1F", "rooms": "Customs Inspection and Supply Room" },
+        { "floor": "1F", "rooms": "Tellers and Bathroom" }
+      ],
+      "attack": [
+        "2F: breach from the west balcony and send two players to the east balcony at the same time.",
+        "Workshop: take the top floor first, then open the floor above the site and attack from both levels.",
+        "Control the East stairs early. Most movement between floors goes through them."
+      ],
+      "defend": [
+        "2F: play CCTV first, then fall back to Fountain when it gets crowded.",
+        "1F: keep a hatch open so your upstairs players can drop back to the site.",
+        "Once attackers own the hatches, give up the top floor and help on the site."
+      ],
+      "picks": "Smoke, Castle, Aruni, Valkyrie",
+      "plans": ["Attack from above", "Hold the last minute"],
+      "ban_attacking": "Mira, then Azami. Both can close off the small rooms around Armory.",
+      "ban_defending": "Ram, who opens the floor above Workshop quickly."
+    },
+    {
+      "name": "Calypso Casino",
+      "also": ["Calypso"],
+      "sites": [
+        { "floor": "2F", "rooms": "Cigar Room and Pool" },
+        { "floor": "1F", "rooms": "Blackjack and Poker" },
+        { "floor": "1F", "rooms": "Bar and Betting" },
+        { "floor": "Basement", "rooms": "CCTV and Vault Checkpoint" }
+      ],
+      "attack": [
+        "Basement: the two Vault walls decide the round. Clear the electronics and open one of them.",
+        "Basement: add pressure from the Green stairs so defenders can't all watch the Vault.",
+        "1F: clear Roulette and Bathroom before the site, because defenders like to spread into them."
+      ],
+      "defend": [
+        "Basement: all five can stay downstairs. Protect both Vault walls above everything else.",
+        "Basement: reinforce the Locker and Manager walls and both hatches to slow the Green stairs.",
+        "1F: spread into Roulette and Bathroom, and keep a nitro cell for a plant deep in Bar."
+      ],
+      "picks": "Kaid, Smoke, Azami, Castle",
+      "plans": ["Open the wall and plant", "Deny the wall"],
+      "ban_attacking": "Kaid, because the two Vault walls decide the basement.",
+      "ban_defending": "Ace, for the same reason: no Vault wall, no easy plant."
+    },
+    {
+      "name": "Chalet",
+      "sites": [
+        { "floor": "2F", "rooms": "Master Bedroom and Office" },
+        { "floor": "1F", "rooms": "Bar and Gaming Room" },
+        { "floor": "1F", "rooms": "Dining Room and Kitchen" },
+        { "floor": "Basement", "rooms": "Wine Cellar and Snowmobile Garage" }
+      ],
+      "attack": [
+        "Basement: attack through Snowmobile. Fuze clears the room and Osa's shields cover the way in.",
+        "Kitchen: take the floor above first. Defenders hold this site from upstairs.",
+        "2F: use several windows at once. Solarium, Big window and Bathroom each see a different part of the site."
+      ],
+      "defend": [
+        "2F: set up a crossfire between Mezzanine, Blue stairs and Office.",
+        "Kitchen: put players on the floor above. Losing it usually means losing the site.",
+        "Basement: think before you reinforce. Some teams leave the breach wall soft, because a reinforced one gives attackers cover to plant."
+      ],
+      "picks": "Smoke, Frost, Warden, Fenrir",
+      "plans": ["Attack from above", "Hold the last minute"],
+      "ban_attacking": "Mira, who locks down Gaming Room and the basement.",
+      "ban_defending": "Ace, who opens the Snowmobile wall from a distance.",
+      "lineups": [
+        { "side": "Attack", "site": "1F Bar and Gaming Room", "operators": "Blitz, Sens, Thatcher, Nomad, Glaz", "idea": "Win Library first, then send Blitz through the Gaming window.", "credit": "iFrozen, competitive stratbook on siegestrats.com" }
+      ]
+    },
+    {
+      "name": "Club House",
+      "also": ["Clubhouse"],
+      "sites": [
+        { "floor": "2F", "rooms": "CCTV Room and Cash Room" },
+        { "floor": "2F", "rooms": "Gym and Bedroom" },
+        { "floor": "1F", "rooms": "Bar and Stock Room" },
+        { "floor": "Basement", "rooms": "Church and Arsenal Room" }
+      ],
+      "attack": [
+        "Basement: hit three places together. Breach the Memorial wall, open the Kitchen hatch and push Blue stairs.",
+        "Basement: you need control of Kitchen and Stock upstairs before the hatches are any use.",
+        "CCTV: go up through Red stairs and Garage to take Cash and Rafters."
+      ],
+      "defend": [
+        "Basement: reinforce Church, the Dirt walls and all three hatches above you.",
+        "Basement: the Memorial wall and the Kitchen hatch are what attackers want. Put your denial gadgets there.",
+        "CCTV: reinforce the middle wall, and make small holes at Rafters to shoot through."
+      ],
+      "picks": "Smoke, Azami, Castle, Goyo",
+      "plans": ["Open the wall and plant", "Deny the wall"],
+      "ban_attacking": "Mira, then Kaid. He can protect the Church wall and a hatch together.",
+      "ban_defending": "Ace or Thermite, whoever is still allowed. The Memorial wall is the key to the basement.",
+      "lineups": [
+        { "side": "Defend", "site": "2F CCTV and Cash", "operators": "Goyo, Smoke, Azami, Melusi, Mira", "idea": "Block the Garage stairs with fire, and protect the Mira windows.", "credit": "iFrozen, competitive stratbook on siegestrats.com" },
+        { "side": "Defend", "site": "Basement", "operators": "Denari, Goyo, Mute, Castle, Azami", "idea": "Leave one player on site and hold the floor above with the other four.", "credit": "iFrozen, competitive stratbook on siegestrats.com" }
+      ]
+    },
+    {
+      "name": "Coastline",
+      "sites": [
+        { "floor": "2F", "rooms": "Theater and Penthouse" },
+        { "floor": "2F", "rooms": "Hookah Lounge and Billiards Room" },
+        { "floor": "1F", "rooms": "Kitchen and Service Entrance" },
+        { "floor": "1F", "rooms": "Blue Bar and Sunrise Bar" }
+      ],
+      "attack": [
+        "Kitchen: open the VIP walls to control the floor above the site.",
+        "Hookah: there are windows on many sides. Hold some of them while others enter, so nobody can rotate.",
+        "Clear the hallways between the sites. Defenders move fast here because the map is small."
+      ],
+      "defend": [
+        "Reinforce the VIP walls. They stop attackers from opening the floor above Kitchen.",
+        "Kitchen: reinforce the Kitchen and Service walls, and open holes at foot height to stop the plant.",
+        "Sunrise: keep Smoke alive on the site for the last 45 seconds."
+      ],
+      "picks": "Kaid, Azami, Castle, Valkyrie",
+      "plans": ["Fast entry", "Hold the last minute"],
+      "ban_attacking": "Mira, who makes the small sites very hard to enter.",
+      "ban_defending": "Solid Snake. His radar finds roamers, and this map depends on them.",
+      "banned": 3.5
+    },
+    {
+      "name": "Consulate",
+      "sites": [
+        { "floor": "2F", "rooms": "Consul Office and Meeting Room" },
+        { "floor": "1F", "rooms": "Exposition Room and Piano Room" },
+        { "floor": "1F and basement", "rooms": "Tellers and Servers" },
+        { "floor": "Basement", "rooms": "Cafeteria and Garage" }
+      ],
+      "attack": [
+        "Basement: breach the Garage wall, and send others down inside the building at the same time.",
+        "2F: plant by the CEO window, where teammates outside can protect the defuser.",
+        "Exposition: plant behind the divider, or deep in the room if the front is watched."
+      ],
+      "defend": [
+        "Basement: reinforce and electrify both Garage walls, then the Locker hallway wall.",
+        "2F: reinforce both CEO walls first. Without them the office is open from outside.",
+        "1F: cover the front door and the Tellers walls, because attackers can walk straight in."
+      ],
+      "picks": "Kaid, Goyo, Aruni, Mute",
+      "plans": ["Open the wall and plant", "Deny the wall"],
+      "ban_attacking": "Kaid, because Garage needs both of its walls protected.",
+      "ban_defending": "Ace, who can open Garage from outside without getting close.",
+      "banned": 11.9,
+      "lineups": [
+        { "side": "Defend", "site": "2F Consul Office and Meeting Room", "operators": "Castle, Warden, Kaid, Goyo, Smoke", "idea": "Use Castle and Warden to hold the rooms next to the site, and burn the Admin side.", "credit": "iFrozen, competitive stratbook on siegestrats.com" }
+      ]
+    },
+    {
+      "name": "Fortress",
+      "sites": [
+        { "floor": "2F", "rooms": "Commander's Office and Bathroom" },
+        { "floor": "2F", "rooms": "Dormitory and Games Room" },
+        { "floor": "1F", "rooms": "Hammam and Sitting Room" },
+        { "floor": "1F", "rooms": "Waiting Room and Cafeteria" }
+      ],
+      "attack": [
+        "2F: take one of the towers first, New or Old. They lead straight to both sites.",
+        "Cafeteria: open the Infirmary wall to split the defenders.",
+        "Hammam: push through Oven while another group comes from a different side."
+      ],
+      "defend": [
+        "Hammam: reinforce the Oven and Hammam walls, and keep one player on Fountain.",
+        "2F: make rotation holes at Old Tower so you can leave before you are trapped.",
+        "Watch Lobby stairs and Laundry. They are common ways in."
+      ],
+      "picks": "Smoke, Azami, Fenrir, Kaid",
+      "plans": ["Fast entry", "Hold the last minute"],
+      "ban_attacking": "Azami, whose barriers close the gaps between the towers and the sites.",
+      "ban_defending": "Solid Snake. He finds the defenders who spread out across this wide map."
+    },
+    {
+      "name": "Kafe Dostoyevsky",
+      "also": ["Dostoyevsky"],
+      "sites": [
+        { "floor": "3F", "rooms": "Bar and Cocktail Lounge" },
+        { "floor": "2F", "rooms": "Reading Room and Fireplace Hall" },
+        { "floor": "2F", "rooms": "Mining Room and Fireplace Hall" },
+        { "floor": "1F", "rooms": "Kitchen Service and Kitchen Cooking" }
+      ],
+      "attack": [
+        "3F: take Cigar and Piano before the site. The Red hatch is a common way in.",
+        "Kitchen: take the floor above and open it. Work down instead of pushing the doors.",
+        "Keep someone on White or Brown stairs, where defenders like to come up behind you."
+      ],
+      "defend": [
+        "3F: reinforce the Cocktail outside wall and protect it with Kaid or Mute.",
+        "2F: reinforce the Reading walls, and open high holes at Laundry to see over cover.",
+        "Kitchen: reinforce Bakery, Prep and Freezer, and close the hatch above."
+      ],
+      "picks": "Kaid, Aruni, Melusi, Valkyrie",
+      "plans": ["Attack from above", "Hold the last minute"],
+      "ban_attacking": "Mira on the top floor. For Kitchen, ban Kaid, who protects Bakery and the hatch.",
+      "ban_defending": "Ram, who opens the floor above Kitchen faster than anybody else.",
+      "lineups": [
+        { "side": "Defend", "site": "1F Kitchen", "operators": "Kaid, Smoke, Aruni, Tubarao, Goyo", "idea": "Stop the push through Bakery first, then protect the floor above.", "credit": "iFrozen, competitive stratbook on siegestrats.com" },
+        { "side": "Attack", "site": "1F Kitchen", "operators": "Ram, Dokkaebi, Blitz, Glaz, Lion", "idea": "Pretend to clear the top floors, then hit Bakery all together.", "credit": "iFrozen, competitive stratbook on siegestrats.com" },
+        { "side": "Attack", "site": "2F Reading Room", "operators": "Capitao, Nomad, Striker, Gridlock, Sledge", "idea": "Take Cocktail on 3F from several sides before attacking the site below.", "credit": "iFrozen, competitive stratbook on siegestrats.com" }
+      ]
+    },
+    {
+      "name": "Kanal",
+      "sites": [
+        { "floor": "2F", "rooms": "Server Room and Radar Room" },
+        { "floor": "1F", "rooms": "Security Room and Map Room" },
+        { "floor": "1F", "rooms": "Coast Guard Meeting Room and Lounge" },
+        { "floor": "Basement", "rooms": "Supply Room and Kayaks" }
+      ],
+      "attack": [
+        "Take the bridge between the two buildings early. It cuts defenders off from each other.",
+        "2F: push from Red stairs and the bridge together.",
+        "Basement: control Main stairs, then open the hatches above the site."
+      ],
+      "defend": [
+        "2F: reinforce the Red and Green walls, and slow attackers down at the bridge.",
+        "Basement: reinforce both hatches first, then hold Main stairs.",
+        "1F: open holes at foot height on Green stairs to see attackers before they see you."
+      ],
+      "picks": "Caveira, Frost, Melusi, Mute",
+      "plans": ["Fast entry", "Deny the wall"],
+      "ban_attacking": "Mira, then Azami, who can block the bridge between the buildings.",
+      "ban_defending": "Ace, who opens the 2F walls from outside.",
+      "banned": 11
+    },
+    {
+      "name": "Lair",
+      "sites": [
+        { "floor": "2F", "rooms": "Master Office and R6 Room" },
+        { "floor": "1F", "rooms": "Bunks and Briefing" },
+        { "floor": "1F", "rooms": "Armory and Weapon Maintenance" },
+        { "floor": "Basement", "rooms": "Lab and Lab Support" }
+      ],
+      "attack": [
+        "2F: go up Rocket stairs and take Operations. It is the room defenders hold to protect the site.",
+        "Bunks: plant by the green pillar, where teammates can cover you.",
+        "Clear roamers slowly. Defenders spread wide on this map and come back through Armory Hall."
+      ],
+      "defend": [
+        "2F: hold Operations and the bridge side, not only the two bomb rooms.",
+        "Basement: reinforce Armory and keep the Missile wall closed.",
+        "Bunks: reinforce around the green pillar, because that is where attackers plant."
+      ],
+      "picks": "Smoke, Azami, Goyo, Warden",
+      "plans": ["Fast entry", "Hold the last minute"],
+      "ban_attacking": "Azami. Defenders spread wide here, and her barriers make each room slow to clear.",
+      "ban_defending": "Solid Snake, who finds roamers without much risk.",
+      "banned": 32.3
+    },
+    {
+      "name": "Nighthaven Labs",
+      "sites": [
+        { "floor": "2F", "rooms": "Command Center and Servers" },
+        { "floor": "1F", "rooms": "Kitchen and Cafeteria" },
+        { "floor": "1F", "rooms": "Control Room and Storage" },
+        { "floor": "Basement", "rooms": "Tank and Assembly" }
+      ],
+      "attack": [
+        "2F: the two IT walls are the big fight. Clear the electronics and open at least one.",
+        "2F: take Rafters as well, or defenders will use it to get behind you.",
+        "Basement: Tank has a wall to the outside. Breach it while others take Storage above."
+      ],
+      "defend": [
+        "2F: protect both IT walls with Bandit or Mute, and open a way out to Rafters.",
+        "Basement: put a player in Storage above. Holes in that floor cover the usual plant spot.",
+        "Storage: reinforce the outside walls of Garage first."
+      ],
+      "picks": "Azami, Mute, Warden, Smoke",
+      "plans": ["Open the wall and plant", "Deny the wall"],
+      "ban_attacking": "Kaid or Bandit, because the 2F IT walls decide the round.",
+      "ban_defending": "Ace, who attacks those same IT walls from a distance.",
+      "banned": 16.7
+    },
+    {
+      "name": "Oregon",
+      "sites": [
+        { "floor": "2F", "rooms": "Kids' Dorms and Dorms Main Hall" },
+        { "floor": "1F", "rooms": "Kitchen and Dining Hall" },
+        { "floor": "1F", "rooms": "Meeting Hall and Kitchen" },
+        { "floor": "Basement", "rooms": "Laundry Room and Supply Room" }
+      ],
+      "attack": [
+        "Basement: come from Laundry, Freezer and the tower stairs together. One entrance alone is easy to hold.",
+        "2F: pressure Big window, Attic and the Master door at the same time.",
+        "Kitchen: the usual plant is behind the Dining walls. In Meeting Hall, teams also plant on Stage."
+      ],
+      "defend": [
+        "Basement: reinforce all hatches first, then the walls around Elbow and Blue.",
+        "2F: reinforce the Kids walls so attackers can't see through the whole floor.",
+        "Meeting Hall: reinforce the Kitchen walls and watch the stage for a plant."
+      ],
+      "picks": "Kaid, Castle, Azami, Bandit",
+      "plans": ["Open the wall and plant", "Hold the last minute"],
+      "ban_attacking": "Mira, who is strongest in the basement and in Kids.",
+      "ban_defending": "Ace, who opens the basement and Kids walls.",
+      "banned": 0.7
+    },
+    {
+      "name": "Outback",
+      "sites": [
+        { "floor": "2F", "rooms": "Party Room and Office" },
+        { "floor": "2F", "rooms": "Laundry and Piano Room" },
+        { "floor": "1F", "rooms": "Green Bedroom and Red Bedroom" },
+        { "floor": "1F", "rooms": "Mechanic Shop and Kitchen" }
+      ],
+      "attack": [
+        "2F: take Bull first, then move in from Shark stairs and Garage stairs.",
+        "Laundry: use the Games and Bathroom windows to stop defenders from crossing.",
+        "Bedrooms: open the hatch above while your team pushes on the ground floor."
+      ],
+      "defend": [
+        "2F: make a rotation between the bomb rooms before anything else.",
+        "Party Room: reinforce its walls and fall back there when Bull is lost.",
+        "Bedrooms: connect the two rooms, and reinforce the hatch and the walls beside it."
+      ],
+      "picks": "Kaid, Pulse, Vigil, Aruni",
+      "plans": ["Attack from above", "Hold the last minute"],
+      "ban_attacking": "Mira, then Azami. Both make Party Room hard to enter.",
+      "ban_defending": "Ram, who opens the floor above the bedrooms."
+    },
+    {
+      "name": "Villa",
+      "sites": [
+        { "floor": "2F", "rooms": "Aviator Room and Games Room" },
+        { "floor": "2F", "rooms": "Trophy Room and Statuary Room" },
+        { "floor": "1F", "rooms": "Dining Room and Kitchen" },
+        { "floor": "Basement", "rooms": "Art Storage and Old Office" }
+      ],
+      "attack": [
+        "Aviator: put someone on the Study window from outside while others clear the hallway.",
+        "Trophy: pressure the Master windows, and take White or Blue stairs behind the defenders.",
+        "Basement: Art Storage is the likely place to plant. Come through Garage and Wine Cellar."
+      ],
+      "defend": [
+        "Aviator: reinforce the walls into Games Room first.",
+        "Trophy: reinforce the long Statuary wall. It covers most of the site.",
+        "Basement: this site is new. Reinforce the Garage walls and the Old Office walls."
+      ],
+      "picks": "Kaid, Melusi, Mira, Oryx",
+      "plans": ["Fast entry", "Hold the last minute"],
+      "ban_attacking": "Mira, who covers Aviator and Statuary through one wall.",
+      "ban_defending": "Solid Snake. He finds defenders who hold the rooms around the 2F sites.",
+      "banned": 8
+    }
+  ],
+  "bans": {
+    "checked": "How often each is banned on PC at Platinum and above, late 2026",
+    "maps": [
+      { "name": "Ban what you know least", "text": "You are offered five maps. Remove the one your team understands least, not the one you find boring." },
+      { "name": "Agree before the match", "text": "Decide on two maps to avoid with your group. The ban timer is too short to start a discussion." },
+      { "name": "Hard maps are free wins", "text": "Most players ban the maps they never learned. Learn one of those, such as Lair, and you have an advantage whenever it stays." },
+      { "name": "Check your attack plan", "text": "Ask which map you could attack tomorrow with a clear plan. If you have none for a map, that is the one to ban." }
+    ],
+    "operators": [
+      { "name": "Ban for your own plan", "text": "You ban one enemy operator per round. First decide how you will take or hold the site, then remove whoever stops that plan." },
+      { "name": "Bans add up", "text": "They stay until the teams switch sides, so don't waste the first one. Start with the operator who hurts you on every site." },
+      { "name": "Save the map pick for later", "text": "Ban the strongest operator first, usually Mira or Ace. Use the next bans for whoever is strong on this map." },
+      { "name": "Have a second choice", "text": "Your favourite operator can be banned too. Practise two on each side who can do the same job." },
+      { "name": "What the pros do", "text": "In the 2026 Kickoff, Mira was banned in 36 to 41% of pro matches, and Ace in only 9 to 11%. Organised teams fear information more than a breach." }
+    ],
+    "attackers": [
+      { "name": "Solid Snake", "rate": "53%", "text": "His radar shows where defenders are with little risk. It has one charge less this season." },
+      { "name": "Ace", "rate": "43%", "text": "Opens reinforced walls from a distance, so he is hard to stop." },
+      { "name": "Ram", "rate": "21%", "text": "Destroys floors and barricades fast. Barbed wire now breaks her machine." },
+      { "name": "Thermite", "rate": "15%", "text": "The largest hole in a reinforced wall. A good ban once Ace is gone." },
+      { "name": "Dokkaebi", "rate": "12%", "text": "Interrupts everyone at once and can open your cameras." },
+      { "name": "Thatcher", "rate": "12%", "text": "Removes batteries and claws through walls. Ban him if your plan is to deny a wall." }
+    ],
+    "defenders": [
+      { "name": "Mira", "rate": "87%", "text": "She sees you through a wall while you can't see her. The usual first ban." },
+      { "name": "Kaid", "rate": "52%", "text": "Protects two walls or hatches at once, from a safe place." },
+      { "name": "Azami", "rate": "14%", "text": "Builds bulletproof cover anywhere and closes the holes you made." },
+      { "name": "Mute", "rate": "8%", "text": "Blocks drones and breaches. Ban him if you depend on information." },
+      { "name": "Bandit", "rate": "7%", "text": "Destroys your breach charges at the wall. More important once Kaid is banned." }
+    ]
+  }
+}
