@@ -33,6 +33,15 @@ Kills close together become one clip. Clips go to `Videos\Clutch\<game>`.
 If kills are missed, open **If kills are missed** in the Games tab. After a match it shows the text
 that was read, so you can see whether the area needs moving.
 
+## Sending clips to Discord
+
+Press **Send to Discord** on a clip. The first time, paste a webhook link under **Discord** in
+Settings. You get one in Discord on a server you manage: Edit Channel, Integrations, Webhooks, New
+Webhook, Copy Webhook URL. Keep it private: anyone who has it can post in that channel.
+
+Discord takes files up to 10 MB, so bigger clips are sent as a smaller copy. Your own clip keeps its
+full quality. Nothing is sent unless you press the button.
+
 ## Siege tips
 
 The **Siege tips** tab has general advice, step-by-step strats, a page for every ranked map, and what

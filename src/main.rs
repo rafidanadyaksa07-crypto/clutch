@@ -8,6 +8,7 @@ mod audio;
 mod capture;
 mod clip;
 mod config;
+mod discord;
 mod encoder;
 mod games;
 mod gsi;

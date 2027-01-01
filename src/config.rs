@@ -105,6 +105,8 @@ pub struct Config {
     pub update_tips: bool,
     /// Install new versions of Clutch without asking.
     pub auto_update: bool,
+    /// Link to the Discord channel that clips can be sent to.
+    pub discord: String,
     /// Siege maps the user would rather not play.
     pub avoid_maps: Vec<String>,
     /// Programs of found games the user removed from the list.
@@ -135,6 +137,7 @@ impl Default for Config {
             gsi_token: String::new(),
             update_tips: true,
             auto_update: true,
+            discord: String::new(),
             avoid_maps: vec![],
             removed: vec![],
             games: vec![

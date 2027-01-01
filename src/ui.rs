@@ -1,7 +1,7 @@
 //! The window: saved clips, games and settings. Runs as its own process and ends when closed.
 use crate::{
     config::{ClipWhen, Codec, Config, Detector, Game, Quality, Status},
-    games::{self, Found}, gsi, library::{self, Clip}, siege::{self, Siege}, tray, update::{self, Latest}, util,
+    discord, games::{self, Found}, gsi, library::{self, Clip}, siege::{self, Siege}, tray, update::{self, Latest}, util,
 };
 use eframe::egui::*;
 use std::{
@@ -41,7 +41,7 @@ static RESTART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 
 /// What the user asked to do with a clip.
 #[derive(Clone, Copy)]
-enum Act { Play, Show, Delete }
+enum Act { Play, Send, Show, Delete }
 
 struct App {
     tab: Tab,
@@ -59,6 +59,10 @@ struct App {
     autostart: bool,
     cs2: (bool, bool),
     message: String,
+    /// Good news, shown like `message` but not as a warning.
+    notice: String,
+    /// A clip on its way to Discord.
+    sending: Option<Receiver<Result<(), String>>>,
     today: String,
     mark: TextureHandle,
     /// The game whose settings are unfolded.
@@ -291,7 +295,7 @@ fn dots(ui: &mut Ui) -> Response {
 
 fn clip_menu(ui: &mut Ui, act: &mut Option<Act>) {
     ui.set_min_width(170.0);
-    for (a, name) in [(Act::Play, "Play"), (Act::Show, "Show in folder"), (Act::Delete, "Move to Recycle Bin")] {
+    for (a, name) in [(Act::Play, "Play"), (Act::Send, "Send to Discord"), (Act::Show, "Show in folder"), (Act::Delete, "Move to Recycle Bin")] {
         if ui.button(name).clicked() { *act = Some(a); ui.close() }
     }
 }
@@ -402,7 +406,7 @@ impl App {
             latest: None, update_error: String::new(), updated: false,
             filter: None, thumbs: HashMap::new(), want, got, next_poll: Instant::now(), was_focused: true,
             autostart: library::starts_with_windows(), cs2,
-            message: String::new(), today: util::timestamp()[..10].into(),
+            message: String::new(), notice: String::new(), sending: None, today: util::timestamp()[..10].into(),
             mark: cc.egui_ctx.load_texture("mark", mark, TextureOptions::LINEAR),
         }
     }
@@ -427,6 +431,10 @@ impl App {
             self.tips_error = r.is_err();
             match r { Ok(()) => self.siege = Arc::new(siege::load()), Err(e) => util::log(&format!("tips were not updated: {e}")) }
             self.map = self.map.min(self.siege.maps.len() - 1);
+        }
+        if let Some(r) = self.sending.as_ref().and_then(|u| u.try_recv().ok()) {
+            self.sending = None;
+            match r { Ok(()) => self.notice = "Sent to Discord.".into(), Err(e) => { self.notice.clear(); self.message = e } }
         }
         if let Some(r) = self.update.as_ref().and_then(|u| u.try_recv().ok()) {
             self.update = None;
@@ -520,7 +528,10 @@ impl App {
             if tab == Tab::Tips && (self.playing().is_some() || self.banning_maps()) { ui.painter().circle_filled(end - vec2(4.0, 0.0), 4.0, READY); }
             if tab == Tab::Updates && (self.updated || self.latest.as_ref().is_some_and(|l| l.is_newer())) { ui.painter().circle_filled(end - vec2(4.0, 0.0), 4.0, ACCENT); }
             focus_ring(ui, &r, 8.0);
-            if r.on_hover_cursor(CursorIcon::PointingHand).clicked() { self.tab = tab }
+            if r.on_hover_cursor(CursorIcon::PointingHand).clicked() {
+                self.tab = tab;
+                if self.sending.is_none() { self.notice.clear() }
+            }
         }
     }
 
@@ -592,6 +603,7 @@ impl App {
         });
         match act {
             Some((Act::Play, p)) => library::open(&p),
+            Some((Act::Send, p)) => self.send(ui.ctx(), &p),
             Some((Act::Show, p)) => library::show_in_folder(&p),
             Some((Act::Delete, p)) => {
                 if library::recycle(&p) { self.message.clear() } else { self.message = "The clip could not be deleted. It may be open in a player.".into() }
@@ -599,6 +611,25 @@ impl App {
             }
             None => {}
         }
+    }
+
+    fn send(&mut self, ctx: &Context, path: &std::path::Path) {
+        self.message.clear();
+        if !discord::is_webhook(&self.cfg.discord) {
+            self.notice = "Connect a Discord channel first. It takes a minute and is only needed once.".into();
+            self.tab = Tab::Settings;
+            return;
+        }
+        if self.sending.is_some() { self.message = "Another clip is still being sent.".into(); return }
+        let Some(clip) = self.clips.iter().find(|c| c.path == path).cloned() else { return };
+        self.notice = format!("Sending \"{}\" to Discord. Keep this window open.", clip.title);
+        let ((tx, rx), ctx, webhook) = (channel(), ctx.clone(), self.cfg.discord.clone());
+        std::thread::spawn(move || {
+            unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); }
+            let _ = tx.send(discord::send(&webhook, &clip).map_err(|e| e.to_string()));
+            ctx.request_repaint();
+        });
+        self.sending = Some(rx);
     }
 
     fn no_clips(&mut self, ui: &mut Ui) {
@@ -630,6 +661,7 @@ impl App {
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     if ui.add(primary("Play").min_size(vec2(84.0, 36.0))).clicked() { a = Some(Act::Play) }
+                    if ui.add(Button::new("Send to Discord").min_size(vec2(0.0, 36.0))).clicked() { a = Some(Act::Send) }
                     Popup::menu(&dots(ui)).show(|ui| clip_menu(ui, &mut a));
                 });
             });
@@ -1117,6 +1149,16 @@ impl App {
             row(ui, "Saves the last", "", &mut |ui| { ui.add(Slider::new(&mut c.hotkey_secs, 5..=120).suffix(" s")); });
             row(ui, "Play a sound", "So you know it was saved", &mut |ui| { switch(ui, &mut c.sound, "Play a sound"); });
 
+            section(ui, "Discord");
+            row(ui, "Webhook link", "Keep it private", &mut |ui| {
+                let w = ui.available_width() - 130.0;
+                ui.add(field(&mut c.discord, w).password(true).hint_text("https://discord.com/api/webhooks/..."));
+                if c.discord.trim().is_empty() { ui.label(muted("Not connected")); }
+                else if discord::is_webhook(&c.discord) { ui.label(RichText::new("Ready").color(READY)); }
+                else { ui.label(RichText::new("Not a webhook link").color(WARN)); }
+            });
+            ui.label(hint("In Discord, on a server you manage: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL. Everyone in that channel sees the clips you send. Clips over 10 MB are sent as a smaller copy."));
+
             section(ui, "Picture and sound");
             row(ui, "Quality", "", &mut |ui| choice(ui, &mut c.quality, &[(Quality::Compact, "Compact"), (Quality::Balanced, "Balanced"), (Quality::High, "High")]));
             row(ui, "Resolution", "", &mut |ui| choice(ui, &mut c.height, &[(0, "Same as game"), (1440, "1440p"), (1080, "1080p"), (720, "720p")]));
@@ -1162,6 +1204,13 @@ impl eframe::App for App {
                 Frame::new().fill(WARN.gamma_multiply(0.16)).corner_radius(8).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {
                     ui.set_width(ui.available_width() - 20.0);
                     ui.label(RichText::new(text).color(WARN));
+                });
+                ui.add_space(6.0);
+            }
+            if !self.notice.is_empty() {
+                Frame::new().fill(CARD).corner_radius(8).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {
+                    ui.set_width(ui.available_width() - 20.0);
+                    ui.horizontal(|ui| { if self.sending.is_some() { ui.spinner(); } ui.label(&self.notice) });
                 });
                 ui.add_space(6.0);
             }
