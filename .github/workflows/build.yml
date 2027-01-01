@@ -1,0 +1,61 @@
+# Tests every code push on Windows. Pushes to main are also published, which is where Clutch updates from.
+name: Build
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['data/**', '**.md']
+  workflow_dispatch:
+concurrency:
+  group: build-${{ github.ref }}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      # The program must not need anything that is not part of Windows.
+      RUSTFLAGS: -C target-feature=+crt-static
+      GH_TOKEN: ${{ github.token }}
+      BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Test
+        run: cargo test --locked
+      - name: Build
+        run: |
+          # A copy without a number stands for an old version, to try the update with below.
+          cargo build --release --locked
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory old, out | Out-Null
+          Copy-Item target/release/clutch.exe old/Clutch.exe
+          $env:CLUTCH_BUILD = $env:BUILD
+          cargo build --release --locked
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item target/release/clutch.exe out/Clutch.exe
+          ./tools/seticon.ps1 out/Clutch.exe
+          $p = Start-Process out/Clutch.exe '--check' -PassThru -Wait
+          if ($p.ExitCode) { throw 'The program does not start' }
+      - name: Describe
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $pushes = @(git log -12 --no-merges --format='%cs%x09%s' | ForEach-Object { $d, $t = $_ -split "`t", 2; @{ date = $d; title = $t } })
+          @{ build = [int]$env:BUILD; sha256 = (Get-FileHash out/Clutch.exe).Hash.ToLower(); pushes = $pushes } |
+            ConvertTo-Json -Depth 4 | Set-Content out/latest.json
+          Get-Content out/latest.json
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release create "build-$env:BUILD" out/Clutch.exe out/latest.json --target $env:GITHUB_SHA --latest --title "Build $env:BUILD" --notes "$(git log -1 --format=%s)"
+      - name: Update an old copy
+        if: github.ref == 'refs/heads/main'
+        run: |
+          $want = (Get-FileHash out/Clutch.exe).Hash
+          foreach ($try in 1..6) {
+            Start-Process old/Clutch.exe '--update' -Wait
+            if ((Get-FileHash old/Clutch.exe).Hash -eq $want) { 'The old copy updated itself.'; exit 0 }
+            Start-Sleep 10
+          }
+          Get-Content "$env:APPDATA/Clutch/clutch.log" -ErrorAction Ignore
+          throw 'The old copy did not update itself'

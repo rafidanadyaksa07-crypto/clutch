@@ -21,6 +21,7 @@ features = [
     "Graphics_Imaging",
     "Media_Ocr",
     "Security_Cryptography",
+    "Security_Cryptography_Core",
     "Storage_Streams",
     "Web_Http",
     "Win32_Graphics_Direct3D",

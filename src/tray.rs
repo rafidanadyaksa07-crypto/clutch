@@ -1,11 +1,11 @@
 //! The always-running part: tray icon, hotkey, and the recorder behind them.
-use crate::{clip::{self, Event}, config::{Config, Status}, gsi, session::Engine, util};
-use std::{sync::{Arc, OnceLock}, thread};
+use crate::{clip::{self, Event}, config::{Config, Status}, gsi, session::Engine, update, util};
+use std::{sync::{Arc, OnceLock, atomic::{AtomicBool, Ordering::Relaxed}}, thread, time::{Duration, Instant}};
 use windows::{
     Win32::{
         Foundation::*,
         Media::{Audio::*, MediaFoundation::*},
-        System::{LibraryLoader::GetModuleHandleW, Threading::{CreateMutexW, WaitForSingleObject}},
+        System::{Com::{COINIT_MULTITHREADED, CoInitializeEx}, LibraryLoader::GetModuleHandleW, Threading::{CreateMutexW, WaitForSingleObject}},
         UI::{HiDpi::*, Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*},
     },
     core::{HSTRING, PCWSTR, w},
@@ -23,6 +23,8 @@ pub const QUIT: u32 = WM_APP + 4;
 const STATUS: u32 = WM_APP + 5;
 
 static ENGINE: OnceLock<Arc<Engine>> = OnceLock::new();
+/// Start again after quitting, as the new version.
+static RESTART: AtomicBool = AtomicBool::new(false);
 
 /// The running recorder's hidden window, if there is one.
 pub fn running() -> Option<HWND> { unsafe { FindWindowW(&class(), None).ok().filter(|h| !h.is_invalid()) } }
@@ -172,6 +174,28 @@ extern "system" fn on_message(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> L
     LRESULT(0)
 }
 
+/// Installs new versions and restarts into them, but never while a game is being recorded.
+fn keep_updated(engine: &Engine) {
+    unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); }
+    update::clean_up();
+    let mut checked: Option<Instant> = None;
+    loop {
+        thread::sleep(Duration::from_secs(15));
+        if engine.status().recording { continue }
+        // The window may have installed it too.
+        if update::replaced() {
+            RESTART.store(true, Relaxed);
+            tell(QUIT);
+            return;
+        }
+        let auto = engine.cfg.lock().unwrap().auto_update && !update::is_dev_copy();
+        if auto && checked.is_none_or(|t| t.elapsed() > update::CHECK_EVERY) {
+            checked = Some(Instant::now());
+            if let Err(e) = update::run() { util::log(&format!("no update: {e}")) }
+        }
+    }
+}
+
 /// Waits to be the only recorder; false when another one is running. One that is quitting has no
 /// window any more but may still be finishing a clip, so that is waited for.
 fn only_one() -> bool {
@@ -211,15 +235,19 @@ pub fn run() -> util::Result<()> {
         let e = engine.clone();
         thread::spawn(move || if crate::games::refresh() { e.reload() });
 
+        let e = engine.clone();
+        thread::spawn(move || keep_updated(&e));
+
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
         // Lets a clip that is still being written finish.
-        engine.quit.store(true, std::sync::atomic::Ordering::Relaxed);
+        engine.quit.store(true, Relaxed);
         let _ = worker.join();
         Status::default().save();
+        if RESTART.load(Relaxed) { spawn("--tray") }
     }
     Ok(())
 }

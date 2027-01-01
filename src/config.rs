@@ -103,6 +103,8 @@ pub struct Config {
     pub games: Vec<Game>,
     /// Download new Siege tips when the window opens.
     pub update_tips: bool,
+    /// Install new versions of Clutch without asking.
+    pub auto_update: bool,
     /// Siege maps the user would rather not play.
     pub avoid_maps: Vec<String>,
     /// Programs of found games the user removed from the list.
@@ -132,6 +134,7 @@ impl Default for Config {
             sound: true,
             gsi_token: String::new(),
             update_tips: true,
+            auto_update: true,
             avoid_maps: vec![],
             removed: vec![],
             games: vec![

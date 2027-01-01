@@ -1,7 +1,7 @@
 //! The window: saved clips, games and settings. Runs as its own process and ends when closed.
 use crate::{
     config::{ClipWhen, Codec, Config, Detector, Game, Quality, Status},
-    games::{self, Found}, gsi, library::{self, Clip}, siege::{self, Siege}, tray, util,
+    games::{self, Found}, gsi, library::{self, Clip}, siege::{self, Siege}, tray, update::{self, Latest}, util,
 };
 use eframe::egui::*;
 use std::{
@@ -29,12 +29,15 @@ const READY: Color32 = Color32::from_rgb(0x58, 0xCF, 0xA0);
 const WARN: Color32 = Color32::from_rgb(0xF5, 0xC4, 0x62);
 
 #[derive(PartialEq, Clone, Copy)]
-enum Tab { Clips, Games, Tips, Settings }
+enum Tab { Clips, Games, Tips, Settings, Updates }
 
 #[derive(PartialEq, Clone, Copy)]
 enum Topic { Attack, Defend, Fights, Tricks, Strats, Maps, Bans, Season }
 
 enum Thumb { Loading, Ready(TextureHandle), None }
+
+/// Open the window again after it closes, as the new version.
+static RESTART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// What the user asked to do with a clip.
 #[derive(Clone, Copy)]
@@ -66,6 +69,12 @@ struct App {
     tips_error: bool,
     /// When the map or ban phase that the tips last jumped to was seen.
     followed: u64,
+    /// A running check for, or download of, a new version.
+    update: Option<Receiver<Result<Latest, String>>>,
+    latest: Option<Latest>,
+    update_error: String,
+    /// A new version is in place and waits for a restart.
+    updated: bool,
     topic: Topic,
     open_strat: Option<usize>,
     map: usize,
@@ -321,6 +330,18 @@ fn start_tips_update(ctx: &Context, force: bool) -> Receiver<Result<(), String>>
     rx
 }
 
+/// Looks for a new version of Clutch and, if wanted, installs it.
+fn start_update(ctx: &Context, install: bool) -> Receiver<Result<Latest, String>> {
+    let ((tx, rx), ctx) = (channel(), ctx.clone());
+    std::thread::spawn(move || {
+        unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); }
+        let r = update::check().and_then(|l| { if install && l.is_newer() { update::install(&l)? } Ok(l) });
+        let _ = tx.send(r.map_err(|e| e.to_string()));
+        ctx.request_repaint();
+    });
+    rx
+}
+
 /// A map to ban out of those on offer, and why: one the user avoids, or else the one that most
 /// players do not want to play.
 fn map_to_ban<'a>(offered: &[&'a siege::Map], avoid: &[String]) -> Option<(&'a siege::Map, &'static str)> {
@@ -373,10 +394,12 @@ impl App {
         let cs2 = (gsi::cs2_cfg_dir().is_some(), gsi::installed());
         let mark = ColorImage::from_rgba_unmultiplied([64, 64], &tray::icon_rgba(64, [255, 125, 77]));
         App {
-            tab: match std::env::args().nth(2).as_deref() { Some("games") => Tab::Games, Some("tips") => Tab::Tips, Some("settings") => Tab::Settings, _ => Tab::Clips },
+            tab: match std::env::args().nth(2).as_deref() { Some("games") => Tab::Games, Some("tips") => Tab::Tips, Some("settings") => Tab::Settings, Some("updates") => Tab::Updates, _ => Tab::Clips },
+            update: cfg.auto_update.then(|| start_update(&cc.egui_ctx, !update::is_dev_copy())),
             open_game: None, topic: Topic::Attack, open_strat: Some(0), map: 0, followed: 0,
             siege: Arc::new(siege::load()), tips_error: false, tips_update: cfg.update_tips.then(|| start_tips_update(&cc.egui_ctx, false)), try_tip: util::now() as usize / 7, found: None, scan: Some(start_scan(&cc.egui_ctx)),
             clips: library::scan(&cfg.clip_dir), saved: cfg.clone(), cfg, status: Status::load(), running: tray::running().is_some(),
+            latest: None, update_error: String::new(), updated: false,
             filter: None, thumbs: HashMap::new(), want, got, next_poll: Instant::now(), was_focused: true,
             autostart: library::starts_with_windows(), cs2,
             message: String::new(), today: util::timestamp()[..10].into(),
@@ -405,12 +428,21 @@ impl App {
             match r { Ok(()) => self.siege = Arc::new(siege::load()), Err(e) => util::log(&format!("tips were not updated: {e}")) }
             self.map = self.map.min(self.siege.maps.len() - 1);
         }
+        if let Some(r) = self.update.as_ref().and_then(|u| u.try_recv().ok()) {
+            self.update = None;
+            match r {
+                Ok(l) => { self.latest = Some(l); self.update_error.clear() }
+                Err(e) => { util::log(&format!("no update: {e}")); self.update_error = e }
+            }
+            self.updated = update::replaced();
+        }
         let focused = ctx.input(|i| i.focused);
         let back = focused && !self.was_focused;
         self.was_focused = focused;
         if back || Instant::now() >= self.next_poll {
             self.next_poll = Instant::now() + Duration::from_secs(1);
             self.running = tray::running().is_some();
+            self.updated = update::replaced();
             let s = if self.running { Status::load() } else { Status::default() };
             if back || s.clips_saved != self.status.clips_saved {
                 self.today = util::timestamp()[..10].into();
@@ -473,7 +505,7 @@ impl App {
         });
         ui.add_space(18.0);
         ui.spacing_mut().item_spacing.y = 4.0;
-        for (tab, name) in [(Tab::Clips, "Clips"), (Tab::Games, "Games"), (Tab::Tips, "Siege tips"), (Tab::Settings, "Settings")] {
+        for (tab, name) in [(Tab::Clips, "Clips"), (Tab::Games, "Games"), (Tab::Tips, "Siege tips"), (Tab::Settings, "Settings"), (Tab::Updates, "Updates")] {
             let on = self.tab == tab;
             let (rect, r) = ui.allocate_exact_size(vec2(ui.available_width(), 40.0), Sense::click());
             r.widget_info(|| WidgetInfo::selected(Role::Tab, true, on, name));
@@ -486,6 +518,7 @@ impl App {
             // A game that still needs something from the user.
             if tab == Tab::Games && self.any_need() { ui.painter().circle_filled(end - vec2(4.0, 0.0), 4.0, WARN); }
             if tab == Tab::Tips && (self.playing().is_some() || self.banning_maps()) { ui.painter().circle_filled(end - vec2(4.0, 0.0), 4.0, READY); }
+            if tab == Tab::Updates && (self.updated || self.latest.as_ref().is_some_and(|l| l.is_newer())) { ui.painter().circle_filled(end - vec2(4.0, 0.0), 4.0, ACCENT); }
             focus_ring(ui, &r, 8.0);
             if r.on_hover_cursor(CursorIcon::PointingHand).clicked() { self.tab = tab }
         }
@@ -983,6 +1016,71 @@ impl App {
         });
     }
 
+    fn updates_tab(&mut self, ui: &mut Ui) {
+        ui.label(heading("Updates", 28.0));
+        ui.add_space(6.0);
+        let newer = self.latest.as_ref().is_some_and(|l| l.is_newer());
+        let (title, text) = if self.updated { ("Restart to finish updating", "The new version is ready. The recorder restarts by itself when no game is running.") }
+            else if self.update.is_some() { ("Checking for updates", "A new version is downloaded at the same time.") }
+            else if !self.update_error.is_empty() { ("Could not update", self.update_error.as_str()) }
+            else if self.latest.is_none() { ("Not checked yet", "Automatic updates are off.") }
+            else if newer && update::is_dev_copy() { ("A new version is available", "This copy was just built from the code, so it does not update itself.") }
+            else if newer { ("A new version is available", "It takes a few seconds to install.") }
+            else { ("Clutch is up to date", "You have the newest version from GitHub.") };
+        let (mut check, mut install, mut restart) = (false, false, false);
+        scroll(ui, 720.0, |ui| {
+            card(ui, |ui| { ui.horizontal(|ui| {
+                ui.vertical(|ui| {
+                    ui.set_width((ui.available_width() - 190.0).max(200.0));
+                    ui.label(heading(title, 20.0));
+                    ui.label(muted(text));
+                    let build = match update::build() { 0 => "Built from the code on this PC".to_string(), n => format!("You have build {n}") };
+                    ui.label(hint(build));
+                });
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let size = vec2(0.0, 36.0);
+                    if self.updated { restart = ui.add(primary("Restart Clutch").min_size(size)).clicked() }
+                    else if self.update.is_some() { ui.spinner(); }
+                    else if newer && !update::is_dev_copy() { install = ui.add(primary("Update now").min_size(size)).clicked() }
+                    else { check = ui.add(Button::new("Check for updates").min_size(size)).clicked() }
+                });
+            }); });
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                switch(ui, &mut self.cfg.auto_update, "Update automatically");
+                ui.vertical(|ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.label("Update automatically");
+                    ui.label(hint("Checks GitHub every 6 hours and never interrupts a recording"));
+                });
+            });
+            ui.add_space(22.0);
+            ui.horizontal(|ui| {
+                ui.label(heading("Latest pushes on GitHub", 20.0));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui.button("Open GitHub").clicked() { library::open(std::path::Path::new(env!("CARGO_PKG_REPOSITORY"))) }
+                });
+            });
+            ui.add_space(4.0);
+            match &self.latest {
+                Some(l) => for p in &l.pushes {
+                    ui.horizontal_top(|ui| {
+                        ui.allocate_ui_with_layout(vec2(130.0, 0.0), Layout::top_down(Align::Min), |ui| { ui.set_width(130.0); ui.label(muted(day_name(&p.date, &self.today))) });
+                        ui.vertical(|ui| ui.label(&p.title));
+                    });
+                },
+                None => { ui.label(muted("They appear here after a successful check.")); }
+            }
+            ui.add_space(6.0);
+            ui.label(hint("A push shows up here once GitHub has tested and built it, usually within 15 minutes."));
+        });
+        if check || install { self.update = Some(start_update(ui.ctx(), install || self.cfg.auto_update && !update::is_dev_copy())) }
+        if restart {
+            RESTART.store(true, std::sync::atomic::Ordering::Relaxed);
+            ui.ctx().send_viewport_cmd(ViewportCommand::Close);
+        }
+    }
+
     fn settings_tab(&mut self, ui: &mut Ui) {
         ui.label(heading("Settings", 28.0));
         ui.add_space(6.0);
@@ -1072,6 +1170,7 @@ impl eframe::App for App {
                 Tab::Games => self.games_tab(ui),
                 Tab::Tips => self.tips_tab(ui),
                 Tab::Settings => self.settings_tab(ui),
+                Tab::Updates => self.updates_tab(ui),
             }
         });
         self.save_if_changed(&ctx);
@@ -1104,7 +1203,9 @@ pub fn run() -> util::Result<()> {
     let icon = IconData { rgba: tray::icon_rgba(64, [255, 125, 77]), width: 64, height: 64 };
     let viewport = ViewportBuilder::default().with_inner_size([1080.0, 720.0]).with_min_inner_size([840.0, 480.0]).with_icon(icon);
     let opts = eframe::NativeOptions { viewport, ..Default::default() };
-    eframe::run_native("Clutch", opts, Box::new(|cc| { tint_title_bar(cc); Ok(Box::new(App::new(cc))) })).map_err(|e| e.to_string().into())
+    eframe::run_native("Clutch", opts, Box::new(|cc| { tint_title_bar(cc); Ok(Box::new(App::new(cc))) })).map_err(|e| e.to_string())?;
+    if RESTART.load(std::sync::atomic::Ordering::Relaxed) { tray::spawn("--ui") }
+    Ok(())
 }
 
 #[cfg(test)]

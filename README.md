@@ -2,7 +2,8 @@
 
 Automatic game clips for Windows, built to stay out of the game's way.
 
-Build it (see below) and run `target\release\clutch.exe`. A small recorder sits in the tray; the window can be closed at any time.
+Download `Clutch.exe` from the [newest release](https://github.com/rafidanadyaksa07-crypto/clutch/releases/latest),
+put it in a folder of its own and run it. A small recorder sits in the tray; the window can be closed at any time.
 
 ## How clips are made
 
@@ -44,6 +45,17 @@ to ban.
 All of the text is in `data/siege.json`. Clutch downloads the newest version of that file from this
 repository when its window opens, at most every six hours; turn this off in Settings. To change the
 tips, edit the file, set `updated` to today's date, run `.\build.ps1 test` and push to `main`.
+
+## Updates
+
+Every code change pushed to `main` is tested and built by GitHub and published as a release. Clutch
+checks for a new one when it starts and every six hours, installs it, and restarts when no game is
+being recorded. The **Updates** tab shows the latest pushes, has a button to check right away, and a
+switch to turn automatic updates off. A download is only used if it is complete and starts.
+
+Anyone who can push to `main` can change the program on every PC that runs it, so keep the GitHub
+account safe. Changes to `data/siege.json` alone do not make a new version; tips have their own update.
+
 ## Why it is light
 
 - Capture, colour conversion and encoding run on the GPU that drives the monitor, using its
