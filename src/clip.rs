@@ -4,7 +4,7 @@ use crate::{
     config::{ClipWhen, Codec, Config, Game},
     encoder::{make_sample, sequence_header, subtype, video_type},
     ring::{Packet, Ring},
-    rounds::Rounds,
+    rounds::{DECIDES, Rounds},
     util::{self, Result, SEC, now},
 };
 use std::{
@@ -31,7 +31,19 @@ pub struct Format { pub codec: Codec, pub w: u32, pub h: u32, pub fps: u32 }
 
 enum Msg { Video(Packet), Audio(Packet), Done(String) }
 
-struct Active { tx: Sender<Msg>, started: i64, end: i64, events: Vec<Event> }
+/// Footage after `end` waits in `later` until `hold`, in case another kill makes the clip longer.
+struct Active { tx: Sender<Msg>, started: i64, end: i64, hold: i64, later: Vec<(i64, Msg)>, events: Vec<Event> }
+
+impl Active {
+    fn add(&mut self, pts: i64, msg: Msg) {
+        if pts > self.end { self.later.push((pts, msg)) } else { let _ = self.tx.send(msg); }
+    }
+
+    fn extend(&mut self, end: i64) {
+        self.end = self.end.max(end);
+        for (pts, msg) in std::mem::take(&mut self.later) { self.add(pts, msg) }
+    }
+}
 
 struct Inner { ring: Ring, rounds: Rounds, clipped: i64, active: Option<Active>, writers: Vec<JoinHandle<()>> }
 
@@ -80,13 +92,13 @@ impl Recorder {
 
     pub fn video(&self, p: Packet) {
         let mut g = self.inner.lock().unwrap();
-        if let Some(a) = &g.active { let _ = a.tx.send(Msg::Video(p.clone())); }
+        if let Some(a) = &mut g.active { a.add(p.pts, Msg::Video(p.clone())) }
         g.ring.push_video(p);
     }
 
     pub fn audio(&self, p: Packet) {
         let mut g = self.inner.lock().unwrap();
-        if let Some(a) = &g.active { let _ = a.tx.send(Msg::Audio(p.clone())); }
+        if let Some(a) = &mut g.active { a.add(p.pts, Msg::Audio(p.clone())) }
         g.ring.push_audio(p);
     }
 
@@ -111,7 +123,7 @@ impl Recorder {
             // A multikill that then won the round is one clip, not two.
             let done = highlights && kills.last().unwrap().0 <= g.clipped;
             if done && let Some(a) = &mut g.active {
-                a.end = a.end.max(after);
+                a.extend(after);
                 a.events.push(Event::RoundWon);
             } else if !done {
                 let events = std::iter::once(Event::RoundWon).chain(kills.iter().map(|k| k.1)).collect();
@@ -131,13 +143,21 @@ impl Recorder {
     }
     /// Saves from `start` until `end`, or adds to the clip that is already being saved.
     fn save(self: &std::sync::Arc<Self>, mut g: MutexGuard<Inner>, start: i64, end: i64, events: Vec<Event>) {
-        // A round win or streak reaches back, so it only joins a clip that already covers its start.
-        let joins = |a: &Active| end - a.started < MAX_CLIP && (events.len() == 1 || start >= a.started);
+        // Another kill within this time belongs to the same highlight.
+        let kills = self.when == ClipWhen::Highlights && events.iter().any(|e| matches!(e, Event::Kill | Event::Ace));
+        let hold = if kills { now() + DECIDES } else { end };
+        // The hotkey, a round win or a streak can reach back further than the clip being saved. It only
+        // joins that clip if there is no earlier footage to add.
+        let begins = g.ring.begins(start);
+        let joins = |a: &Active| end - a.started < MAX_CLIP && begins.is_none_or(|b| b >= a.started);
         if let Some(a) = g.active.as_mut().filter(|a| joins(a)) {
-            a.end = a.end.max(end);
+            a.extend(end);
+            a.hold = a.hold.max(hold);
             a.events.extend(events);
             return;
         }
+        // The new clip takes over from the old one, so it runs at least as long.
+        let end = g.active.as_ref().map_or(end, |a| end.max(a.end));
         Self::finish_active(&mut g);
         let (video, sound) = g.ring.since(start);
         let Some(first) = video.first().map(|p| p.pts) else {
@@ -165,14 +185,14 @@ impl Recorder {
             (me.on_saved)(r.map_err(|e| e.to_string()));
             unsafe { CoUninitialize() };
         }));
-        g.active = Some(Active { tx, started: first, end, events });
+        g.active = Some(Active { tx, started: first, end, hold, later: vec![], events });
     }
 
     /// Ends the current clip once its time is up. Called regularly by the capture loop.
     pub fn tick(&self) {
         let mut g = self.inner.lock().unwrap();
         // The margin lets frames still inside the encoders arrive.
-        if g.active.as_ref().is_some_and(|a| now() > a.end + SEC / 3) { Self::finish_active(&mut g) }
+        if g.active.as_ref().is_some_and(|a| now() > a.end.max(a.hold) + SEC / 3) { Self::finish_active(&mut g) }
     }
 
     fn finish_active(g: &mut Inner) {
@@ -297,6 +317,67 @@ mod tests {
         assert_eq!(title(&[Event::RoundWon, Event::Kill, Event::Kill]), "Round won, 2 kills");
         assert_eq!(title(&[Event::RoundWon, Event::Kill, Event::Ace]), "Round won, Ace");
     }
+
+    /// A recorder with a minute of footage.
+    fn recorder(when: ClipWhen) -> std::sync::Arc<Recorder> {
+        let cfg = Config { clip_dir: std::env::temp_dir().join("clutch clip test"), ..Default::default() };
+        let game = Game { name: "Test".into(), when: Some(when), detector: crate::config::Detector::KillFeed, ..Default::default() };
+        let r = std::sync::Arc::new(Recorder::new(&cfg, &game, Format { codec: Codec::H264, w: 64, h: 64, fps: 10 }, |_| {}));
+        let t = now();
+        for i in 0..600 { r.video(packet(t - (600 - i) * SEC / 10, i % 20 == 0)) }
+        r
+    }
+    fn packet(pts: i64, key: bool) -> Packet { Packet { pts, key, data: [0u8; 4].into() } }
+
+    #[test]
+    fn hotkey_during_a_kill_clip_still_reaches_back() {
+        let r = recorder(ClipWhen::EveryKill);
+        r.event(Event::Kill);
+        let end = r.inner.lock().unwrap().active.as_ref().unwrap().end;
+        r.event(Event::Manual);
+        r.event(Event::Kill); // joins
+        let g = r.inner.lock().unwrap();
+        let a = g.active.as_ref().unwrap();
+        assert!(now() - a.started >= 30 * SEC && a.end >= end);
+        assert_eq!(a.events, [Event::Manual, Event::Kill]);
+    }
+
+    #[test]
+    fn hotkey_joins_when_nothing_earlier_is_left() {
+        let r = recorder(ClipWhen::EveryKill);
+        r.inner.lock().unwrap().ring = Ring::new(60);
+        r.video(packet(now() - SEC, true));
+        r.event(Event::Kill);
+        r.event(Event::Manual);
+        assert_eq!(r.inner.lock().unwrap().active.as_ref().unwrap().events.len(), 2);
+    }
+
+    #[test]
+    fn a_later_kill_of_a_streak_joins_its_clip() {
+        let r = recorder(ClipWhen::Highlights);
+        r.event(Event::Kill);
+        r.event(Event::Kill);
+        // As if the time after the second kill was just over.
+        let end = now() - SEC;
+        r.inner.lock().unwrap().active.as_mut().unwrap().end = end;
+        r.tick();
+        r.video(packet(end + SEC / 2, false));
+        assert_eq!(r.inner.lock().unwrap().active.as_ref().unwrap().later.len(), 1);
+        r.event(Event::Kill);
+        {
+            let g = r.inner.lock().unwrap();
+            let a = g.active.as_ref().unwrap();
+            assert_eq!((title(&a.events).as_str(), a.later.len(), g.writers.len()), ("3 kills", 0, 1));
+        }
+        {
+            let mut g = r.inner.lock().unwrap();
+            let a = g.active.as_mut().unwrap();
+            (a.end, a.hold) = (end, end);
+        }
+        r.tick();
+        assert!(r.inner.lock().unwrap().active.is_none());
+    }
+
     #[test]
     fn unsafe_names() {
         assert_eq!(file_safe("Tom: a/b?"), "Tom  a b");

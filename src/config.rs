@@ -145,10 +145,33 @@ impl Default for Config {
     }
 }
 
+fn new_token() -> String {
+    use std::hash::{BuildHasher, RandomState};
+    format!("{:016x}{:016x}", RandomState::new().hash_one(1), RandomState::new().hash_one(2))
+}
+
 impl Config {
     pub fn path() -> PathBuf { util::data_dir().join("config.json") }
 
+    /// The saved settings, or defaults when there are none.
     pub fn load() -> Config {
+        Self::wait_load().unwrap_or_else(|| {
+            util::log("config.json is locked by another program; using defaults for now");
+            Config { gsi_token: new_token(), ..Default::default() }
+        })
+    }
+
+    /// Gives a program that holds the file, such as a virus scanner, two seconds to finish.
+    pub fn wait_load() -> Option<Config> {
+        (0..20).find_map(|n| {
+            if n > 0 { std::thread::sleep(std::time::Duration::from_millis(100)) }
+            Self::try_load()
+        })
+    }
+
+    /// None while another program keeps the file from being read. Falling back to defaults then would
+    /// let the next change overwrite the user's settings.
+    pub fn try_load() -> Option<Config> {
         let path = Self::path();
         let mut cfg = match fs::read(&path) {
             Ok(b) => serde_json::from_slice(&b).unwrap_or_else(|e| {
@@ -157,15 +180,15 @@ impl Config {
                 util::log(&format!("config.json could not be read ({e}); using defaults"));
                 Config::default()
             }),
-            Err(_) => Config::default(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Config::default(),
+            Err(_) => return None,
         };
         if cfg.gsi_token.is_empty() {
-            use std::hash::{BuildHasher, RandomState};
-            cfg.gsi_token = format!("{:016x}{:016x}", RandomState::new().hash_one(1), RandomState::new().hash_one(2));
+            cfg.gsi_token = new_token();
             let _ = cfg.save();
         }
         cfg.clamp();
-        cfg
+        Some(cfg)
     }
 
     fn clamp(&mut self) {
@@ -234,6 +257,18 @@ mod tests {
         assert!(!Game::default().matches("anything.exe"));
         let g = Game { exe: "Game.exe".into(), ..Default::default() };
         assert!(g.matches("game.exe") && !g.matches("GameBar.exe"));
+    }
+
+    #[test]
+    fn a_locked_file_is_not_mistaken_for_a_missing_one() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let existed = Config::path().exists();
+        Config::load(); // creates the file if there is none
+        let lock = fs::OpenOptions::new().read(true).share_mode(0).open(Config::path()).unwrap();
+        assert!(Config::try_load().is_none());
+        drop(lock);
+        assert!(Config::try_load().is_some());
+        if !existed { fs::remove_file(Config::path()).unwrap() }
     }
 
     #[test]

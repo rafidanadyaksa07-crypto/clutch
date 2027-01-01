@@ -98,6 +98,10 @@ fn address() -> Option<String> {
     Some(format!("https://raw.githubusercontent.com/{repo}/main/data/siege.json"))
 }
 
+/// Whether published advice should replace what is on this PC. It is only compared with the built-in
+/// copy, not the last download, so a wrong date in a published file can be corrected later.
+fn is_current(text: &str) -> Result<bool> { Ok(parse(text)?.updated >= parse(BUILT_IN)?.updated) }
+
 /// Downloads newer advice. Without `force`, at most every few hours.
 pub fn update(force: bool) -> Result<()> {
     let stamp = util::data_dir().join("tips-checked");
@@ -106,7 +110,7 @@ pub fn update(force: bool) -> Result<()> {
     // The changing ending keeps Windows from answering with its own stored copy.
     let url = Uri::CreateUri(&HSTRING::from(format!("{url}?{}", util::timestamp().replace(' ', "-"))))?;
     let text = HttpClient::new()?.GetStringAsync(&url)?.join()?.to_string_lossy();
-    if parse(&text)?.updated >= load().updated { util::write_atomic(&saved(), text.as_bytes())? }
+    if is_current(&text)? { util::write_atomic(&saved(), text.as_bytes())? }
     fs::write(stamp, "")?;
     Ok(())
 }
@@ -130,6 +134,13 @@ mod tests {
             assert!(m.lineups.iter().all(|l| l.operators.split(", ").count() == 5 && !l.credit.is_empty()), "{}", m.name);
         }
         assert!(s.bans.attackers.len() >= 3 && s.bans.defenders.len() >= 3);
+    }
+
+    #[test]
+    fn only_older_advice_than_built_in_is_skipped() {
+        let dated = |d: &str| BUILT_IN.replacen(&parse(BUILT_IN).unwrap().updated, d, 1);
+        assert!(is_current(BUILT_IN).unwrap() && is_current(&dated("2072-01-01")).unwrap());
+        assert!(!is_current(&dated("2020-01-01")).unwrap() && is_current("{}").is_err());
     }
 
     #[test]

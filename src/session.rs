@@ -47,7 +47,8 @@ impl Engine {
     }
 
     pub fn reload(&self) {
-        *self.cfg.lock().unwrap() = Config::load();
+        let Some(cfg) = Config::wait_load() else { return util::log("config.json is locked by another program; keeping the current settings") };
+        *self.cfg.lock().unwrap() = cfg;
         self.generation.fetch_add(1, Relaxed);
     }
 
@@ -193,7 +194,8 @@ impl Engine {
                         check_at = t + SEC / 4;
                         rec.tick();
                         if self.quit.load(Relaxed) || self.generation.load(Relaxed) != generation { return Ok(()) }
-                        if foreground().1 != pid {
+                        // Games may show a start-up window first, so another window of the same game counts too.
+                        if foreground() != (hwnd, pid) {
                             // Stop looking at the screen at once, but give brief pop-ups a chance to
                             // pass before the buffered footage is thrown away.
                             if t - *away_since.get_or_insert(t) > 3 * SEC { return Ok(()) }

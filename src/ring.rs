@@ -41,11 +41,17 @@ impl Ring {
         }
     }
 
+    /// Where footage from `start` on has to begin: the closest earlier key frame, or the oldest one left.
+    fn key_before(&self, start: i64) -> Option<usize> {
+        self.video.iter().rposition(|p| p.key && p.pts <= start).or_else(|| self.video.iter().position(|p| p.key))
+    }
+
+    /// The time at which `since(start)` would begin.
+    pub fn begins(&self, start: i64) -> Option<i64> { self.key_before(start).map(|i| self.video[i].pts) }
+
     /// Footage from `start` on, beginning at the closest earlier key frame.
     pub fn since(&self, start: i64) -> (Vec<Packet>, Vec<Packet>) {
-        let first_key = self.video.iter().position(|p| p.key);
-        let from = self.video.iter().rposition(|p| p.key && p.pts <= start).or(first_key);
-        let Some(from) = from else { return Default::default() };
+        let Some(from) = self.key_before(start) else { return Default::default() };
         let t0 = self.video[from].pts;
         (self.video.range(from..).cloned().collect(), self.audio.iter().filter(|a| a.pts >= t0).cloned().collect())
     }

@@ -420,9 +420,9 @@ impl App {
             self.status = s;
             self.follow_match();
             // The tray menu can change settings too.
-            if self.cfg == self.saved {
-                self.cfg = Config::load();
-                self.saved = self.cfg.clone();
+            if self.cfg == self.saved && let Some(cfg) = Config::try_load() {
+                self.saved = cfg.clone();
+                self.cfg = cfg;
             }
         }
         // With the window in the background there is no need to refresh at all.

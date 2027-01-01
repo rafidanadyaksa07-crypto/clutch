@@ -174,7 +174,7 @@ pub fn add_new(cfg: &mut Config, found: &[Found]) -> usize {
 /// Scans and stores what is new; true when anything was. For the recorder, which has no window.
 pub fn refresh() -> bool {
     let found = scan();
-    let mut cfg = Config::load();
+    let Some(mut cfg) = Config::wait_load() else { return false };
     let old = cfg.clone();
     let n = add_new(&mut cfg, &found);
     if n > 0 { util::log(&format!("found {n} new game{} on this PC", if n == 1 { "" } else { "s" })) }

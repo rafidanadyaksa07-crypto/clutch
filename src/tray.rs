@@ -5,7 +5,7 @@ use windows::{
     Win32::{
         Foundation::*,
         Media::{Audio::*, MediaFoundation::*},
-        System::LibraryLoader::GetModuleHandleW,
+        System::{LibraryLoader::GetModuleHandleW, Threading::{CreateMutexW, WaitForSingleObject}},
         UI::{HiDpi::*, Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*},
     },
     core::{HSTRING, PCWSTR, w},
@@ -172,7 +172,22 @@ extern "system" fn on_message(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> L
     LRESULT(0)
 }
 
+/// Waits to be the only recorder; false when another one is running. One that is quitting has no
+/// window any more but may still be finishing a clip, so that is waited for.
+fn only_one() -> bool {
+    unsafe {
+        let Ok(lock) = CreateMutexW(None, false, &HSTRING::from(class().to_string_lossy() + "Lock")) else { return true };
+        // Windows releases the lock when this process ends.
+        for _ in 0..150 {
+            if WaitForSingleObject(lock, 200) != WAIT_TIMEOUT { return true }
+            if running().is_some() { return false }
+        }
+    }
+    false
+}
+
 pub fn run() -> util::Result<()> {
+    if !only_one() { return Ok(()) }
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         MFStartup(MF_VERSION, MFSTARTUP_LITE)?;
